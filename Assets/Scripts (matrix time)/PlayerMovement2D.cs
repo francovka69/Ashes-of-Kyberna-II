@@ -14,16 +14,33 @@ public class PlayerMovement2D : MonoBehaviour
     public float dashCooldown = 0.6f;
 
     Rigidbody2D rb;
+    Animator anim;
+
     Vector2 input;
+    Vector2 lastInput = Vector2.down;   // na začátku hry kouká postava dolů
     Vector2 dashDir;
     bool isRunning;
     bool isDashing;
     float dashTimeLeft;
     float cooldownLeft;
 
+    // Názvy musí přesně sedět s parametry v Animatoru
+    static readonly int InputXHash = Animator.StringToHash("InputX");
+    static readonly int InputYHash = Animator.StringToHash("InputY");
+    static readonly int LastInputXHash = Animator.StringToHash("LastInputX");
+    static readonly int LastInputYHash = Animator.StringToHash("LastInputY");
+    static readonly int IsWalkingHash = Animator.StringToHash("IsWalking");
+
+    static readonly int IsDashingHash = Animator.StringToHash("IsDashing");
+    static readonly int IsRunningHash = Animator.StringToHash("IsRunning");
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        anim = GetComponentInChildren<Animator>();
+
+        if (anim == null)
+            Debug.LogWarning("PlayerMovement2D: Na hráči ani jeho potomcích není Animator!");
     }
 
     void Update()
@@ -31,7 +48,7 @@ public class PlayerMovement2D : MonoBehaviour
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
 
-        // WASD + arrow keys
+        // WASD + šipky
         float x = (kb.dKey.isPressed || kb.rightArrowKey.isPressed ? 1f : 0f)
                 - (kb.aKey.isPressed || kb.leftArrowKey.isPressed ? 1f : 0f);
         float y = (kb.wKey.isPressed || kb.upArrowKey.isPressed ? 1f : 0f)
@@ -39,10 +56,9 @@ public class PlayerMovement2D : MonoBehaviour
         input = new Vector2(x, y).normalized;
 
         isRunning = kb.leftShiftKey.isPressed;
-
         cooldownLeft -= Time.deltaTime;
 
-        // Start dash (Space), only if moving, not already dashing, and off cooldown
+        // Dash (mezerník) – jen když se hýbe, nedashuje a nemá cooldown
         if (kb.spaceKey.wasPressedThisFrame && !isDashing && cooldownLeft <= 0f && input != Vector2.zero)
         {
             isDashing = true;
@@ -51,12 +67,34 @@ public class PlayerMovement2D : MonoBehaviour
             dashDir = input;
         }
 
-        // Count down the dash
         if (isDashing)
         {
             dashTimeLeft -= Time.deltaTime;
             if (dashTimeLeft <= 0f) isDashing = false;
         }
+
+        UpdateAnimation();
+    }
+
+    void UpdateAnimation()
+    {
+        if (anim == null) return;
+
+        Vector2 moveDir = isDashing ? dashDir : input;
+        bool isWalking = moveDir != Vector2.zero;
+
+        // Běží jen když drží Shift A ZÁROVEŇ se hýbe (samotný Shift nestačí)
+        bool isRunningAnim = isRunning && input != Vector2.zero;
+
+        if (isWalking) lastInput = moveDir;
+
+        anim.SetFloat(InputXHash, moveDir.x);
+        anim.SetFloat(InputYHash, moveDir.y);
+        anim.SetFloat(LastInputXHash, lastInput.x);
+        anim.SetFloat(LastInputYHash, lastInput.y);
+        anim.SetBool(IsWalkingHash, isWalking);
+        anim.SetBool(IsDashingHash, isDashing);
+        anim.SetBool(IsRunningHash, isRunningAnim);
     }
 
     void FixedUpdate()
