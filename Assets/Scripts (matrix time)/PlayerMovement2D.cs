@@ -14,7 +14,9 @@ public class PlayerMovement2D : MonoBehaviour
     public float dashCooldown = 0.6f;
 
     Rigidbody2D rb;
+    Animator anim;
     Vector2 input;
+    Vector2 lastInput;
     Vector2 dashDir;
     bool isRunning;
     bool isDashing;
