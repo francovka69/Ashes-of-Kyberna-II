@@ -55,7 +55,7 @@ public class PlayerMovement2D : MonoBehaviour
         input = new Vector2(x, y).normalized;
 
         isRunning = kb.leftShiftKey.isPressed;
-        cooldownLeft -= Time.deltaTime;
+        cooldownLeft -= Time.unscaledDeltaTime;
 
         // Dash (mezerník) – jen když se hýbe, nedashuje a nemá cooldown
         if (kb.spaceKey.wasPressedThisFrame && !isDashing && cooldownLeft <= 0f && input != Vector2.zero)
@@ -65,10 +65,10 @@ public class PlayerMovement2D : MonoBehaviour
             cooldownLeft = dashCooldown;
             dashDir = input;
         }
-
+        
         if (isDashing)
         {
-            dashTimeLeft -= Time.deltaTime;
+            dashTimeLeft -= Time.unscaledDeltaTime;
             if (dashTimeLeft <= 0f) isDashing = false;
         }
 
@@ -78,6 +78,8 @@ public class PlayerMovement2D : MonoBehaviour
     void UpdateAnimation()
     {
         if (anim == null) return;
+
+        anim.speed = Sandevistan.PlayerTimeMultiplier;
 
         Vector2 moveDir = isDashing ? dashDir : input;
         bool isWalking = moveDir != Vector2.zero;
@@ -98,14 +100,16 @@ public class PlayerMovement2D : MonoBehaviour
 
     void FixedUpdate()
     {
+        float m = Sandevistan.PlayerTimeMultiplier;
+
         if (isDashing)
         {
-            rb.linearVelocity = dashDir * dashSpeed;
+            rb.linearVelocity = dashDir * dashSpeed * m;
         }
         else
         {
             float speed = isRunning ? runSpeed : walkSpeed;
-            rb.linearVelocity = input * speed;
+            rb.linearVelocity = input * speed * m;
         }
     }
 }

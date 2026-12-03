@@ -13,6 +13,7 @@ public class DampedCamera : MonoBehaviour
         if (target == null) return;
 
         Vector3 desired = target.position + offset;
-        transform.position = Vector3.SmoothDamp(transform.position, desired, ref velocity, smoothTime);
+        transform.position = Vector3.SmoothDamp(transform.position, desired, ref velocity,
+        smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
     }
 }
