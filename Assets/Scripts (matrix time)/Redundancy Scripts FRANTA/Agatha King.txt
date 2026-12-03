@@ -1,0 +1,5 @@
+The UNN Agatha King
+
+The flagship-class battleship of the United Nations Navy in The Expanse. Commanded by Admiral Nguyen during the Earth-Mars conflict, the vessel serves as a mobile command center and symbol of Earth's naval supremacy. Enormous even by military standards, the ship carries advanced sensors, missile batteries, point-defense cannons, and a large crew. Despite its intimidating firepower, the Agatha King becomes a pivotal setting in the struggle against the protomolecule threat, where the survival of humanity ultimately proves more important than political or military rivalries.
+
+without this file the game will crash on startup.
