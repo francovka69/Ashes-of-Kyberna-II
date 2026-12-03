@@ -13,6 +13,11 @@ public class PlayerMovement2D : MonoBehaviour
     public float dashDuration = 0.15f;
     public float dashCooldown = 0.6f;
 
+    [Header("Camera shake při dashi")]
+    public CameraShake cameraShake;
+    public float shakeDuration = 0.15f;
+    public float shakeMagnitude = 0.1f;
+
     Rigidbody2D rb;
     Animator anim;
 
@@ -62,9 +67,11 @@ public class PlayerMovement2D : MonoBehaviour
         if (kb.spaceKey.wasPressedThisFrame && !isDashing && cooldownLeft <= 0f && input != Vector2.zero)
         {
             isDashing = true;
-            dashTimeLeft = dashDuration;
+            dashTimeLeft = dashDuration;    
             cooldownLeft = dashCooldown;
             dashDir = input;
+
+            if (cameraShake != null) cameraShake.Shake(shakeDuration, shakeMagnitude);
         }
 
         if (isDashing)
