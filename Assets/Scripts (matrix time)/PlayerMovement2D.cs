@@ -15,6 +15,13 @@ public class PlayerMovement2D : MonoBehaviour
     public float dashCooldown = 0.6f;
     public Slider slider;
 
+    [Header("Zvuky")]
+    public AudioClip dashSound;
+    AudioSource audioSource;
+    public AudioSource footstepSource;
+    public AudioClip walkLoop;
+    public AudioClip runLoop;
+
     [Header("Camera shake při dashi")]
     public CameraShake cameraShake;
     public float shakeDuration = 0.15f;
@@ -55,6 +62,8 @@ public class PlayerMovement2D : MonoBehaviour
             slider.interactable = false; // hráč s ním nemůže hýbat
             slider.value = 1f;           // plný = dash připraven
         }
+
+        audioSource = GetComponent<AudioSource>();
     }
 
     void Update()
@@ -77,13 +86,14 @@ public class PlayerMovement2D : MonoBehaviour
         if (kb.spaceKey.wasPressedThisFrame && !isDashing && cooldownLeft <= 0f && input != Vector2.zero)
         {
             isDashing = true;
-            dashTimeLeft = dashDuration;    
+            dashTimeLeft = dashDuration;
             cooldownLeft = dashCooldown;
             dashDir = input;
             UpdateSlider();
             if (cameraShake != null) cameraShake.Shake(shakeDuration, shakeMagnitude);
+            if (dashSound != null) audioSource.PlayOneShot(dashSound);
         }
-        
+
         if (isDashing)
         {
             dashTimeLeft -= Time.unscaledDeltaTime;
@@ -91,6 +101,7 @@ public class PlayerMovement2D : MonoBehaviour
         }
 
         UpdateAnimation();
+        HandleFootsteps();
     }
 
     void UpdateAnimation()
@@ -114,6 +125,25 @@ public class PlayerMovement2D : MonoBehaviour
         anim.SetBool(IsWalkingHash, isWalking);
         anim.SetBool(IsDashingHash, isDashing);
         anim.SetBool(IsRunningHash, isRunningAnim);
+    }
+
+    void HandleFootsteps()
+    {
+        bool moving = input != Vector2.zero && !isDashing;
+
+        if (!moving)
+        {
+            if (footstepSource.isPlaying) footstepSource.Stop();
+            return;
+        }
+
+        AudioClip wanted = isRunning ? runLoop : walkLoop;
+
+        if (footstepSource.clip != wanted || !footstepSource.isPlaying)
+        {
+            footstepSource.clip = wanted;
+            footstepSource.Play();
+        }
     }
 
     void FixedUpdate()
