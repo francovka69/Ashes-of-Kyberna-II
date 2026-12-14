@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerMovement2D : MonoBehaviour
@@ -12,6 +13,7 @@ public class PlayerMovement2D : MonoBehaviour
     public float dashSpeed = 20f;
     public float dashDuration = 0.15f;
     public float dashCooldown = 0.6f;
+    public Slider slider;
 
     Rigidbody2D rb;
     Animator anim;
@@ -40,6 +42,14 @@ public class PlayerMovement2D : MonoBehaviour
 
         if (anim == null)
             Debug.LogWarning("PlayerMovement2D: Na hráči ani jeho potomcích není Animator!");
+
+        if (slider != null)
+        {
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.interactable = false; // hráč s ním nemůže hýbat
+            slider.value = 1f;           // plný = dash připraven
+        }
     }
 
     void Update()
@@ -55,7 +65,8 @@ public class PlayerMovement2D : MonoBehaviour
         input = new Vector2(x, y).normalized;
 
         isRunning = kb.leftShiftKey.isPressed;
-        cooldownLeft -= Time.unscaledDeltaTime;
+        cooldownLeft = Mathf.Max(0f, cooldownLeft - Time.unscaledDeltaTime);
+        UpdateSlider();
 
         // Dash (mezerník) – jen když se hýbe, nedashuje a nemá cooldown
         if (kb.spaceKey.wasPressedThisFrame && !isDashing && cooldownLeft <= 0f && input != Vector2.zero)
@@ -64,6 +75,7 @@ public class PlayerMovement2D : MonoBehaviour
             dashTimeLeft = dashDuration;
             cooldownLeft = dashCooldown;
             dashDir = input;
+            UpdateSlider();
         }
         
         if (isDashing)
@@ -111,5 +123,12 @@ public class PlayerMovement2D : MonoBehaviour
             float speed = isRunning ? runSpeed : walkSpeed;
             rb.linearVelocity = input * speed * m;
         }
+    }
+
+    // Slider = 1 když je dash připraven, 0 těsně po dashi, a plní se, jak cooldown doběhne
+    void UpdateSlider()
+    {
+        if (slider == null) return;
+        slider.value = 1f - (cooldownLeft / dashCooldown);
     }
 }
