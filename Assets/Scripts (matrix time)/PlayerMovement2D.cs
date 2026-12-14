@@ -43,6 +43,10 @@ public class PlayerMovement2D : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+
+        // Proti "klepání" spritu: fyzika běží po 0.02 s, kamera a render po každém snímku.
+        // Interpolace vyhladí pohyb mezi fyzikálními kroky.
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
         anim = GetComponentInChildren<Animator>();
 
         if (anim == null)

@@ -6,8 +6,13 @@ public class Portal2D : MonoBehaviour
     [Header("Cílový bod (najde se automaticky)")]
     [SerializeField] private Transform targetPoint;
 
+    [Header("Ovládání")]
+    [Tooltip("Klávesa, kterou se hráč portuje.")]
+    [SerializeField] private Key toggleKey = Key.E;
+
     private bool isPlayerInside = false;
     private GameObject player;
+    private DampedCamera cam;
     private static bool isTeleporting = false;
 
     private void Start()
@@ -47,12 +52,10 @@ public class Portal2D : MonoBehaviour
 
     private void Update()
     {
-        // =================================================================================================
-        // Kontrola stisknutí klávesy 'E' pomocí nového Input Systému (LZE ZDE ZMĚNIT NA JINOU KLÁVESU)
-        // =================================================================================================
-        bool ePressed = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+        // Klávesa se nastavuje v Inspektoru (proměnná Toggle Key)
+        bool keyPressed = Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame;
 
-        if (isPlayerInside && ePressed && !isTeleporting && targetPoint != null)
+        if (isPlayerInside && keyPressed && !isTeleporting && targetPoint != null)
         {
             StartCoroutine(TeleportRoutine());
         }
@@ -62,6 +65,10 @@ public class Portal2D : MonoBehaviour
     {
         isTeleporting = true;
         player.transform.position = targetPoint.position;
+
+        // Kamera skočí s hráčem, aby nepřejížděla prostor mezi portály
+        if (cam == null) cam = FindFirstObjectByType<DampedCamera>();
+        if (cam != null) cam.SnapToTarget();
 
         yield return new WaitForSeconds(0.2f);
 
